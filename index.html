@@ -430,8 +430,9 @@ form.addEventListener("submit", async e => {
   if (d._honey) return;
   send.disabled = true; send.textContent = "Sending";
   try{
+    const ac = new AbortController(); setTimeout(() => ac.abort(), 25000);
     const r = await fetch(FORM_ENDPOINT, {
-      method: "POST",
+      method: "POST", signal: ac.signal,
       headers: {"Content-Type": "application/json", Accept: "application/json"},
       body: JSON.stringify({
         name: d.name, email: d.email, regarding: d.topic, message: d.message,
