@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Internet Television Company</title>
+<meta name="description" content="A New Golden Age of Television is here.">
+<meta property="og:title" content="The Internet Television Company">
+<meta property="og:description" content="A New Golden Age of Television is here.">
+<meta property="og:image" content="https://emmetsandberg-wq.github.io/itc-site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#070707">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#070707; --cream:#F4EBDC; --dim:rgba(244,235,220,.55); --faint:rgba(244,235,220,.22);
+    --gold:#D8B46A; --red:#E0442E;
+    --serif:"Cormorant Garamond",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--ink);color:var(--cream);overflow:hidden}
+  body{font-family:var(--mono);-webkit-font-smoothing:antialiased;cursor:default}
+  a{color:inherit}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  /* --- the tube --- */
+  #static{position:fixed;inset:0;width:100%;height:100%;opacity:.07;image-rendering:pixelated;transition:opacity .12s;pointer-events:none}
+  body.flip #static{opacity:.9}
+  .scan{position:fixed;inset:0;pointer-events:none;z-index:5;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0 2px,rgba(0,0,0,.22) 2px 3px)}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:6;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.75) 100%)}
+  .roll{position:fixed;left:0;right:0;height:22vh;pointer-events:none;z-index:4;
+    background:linear-gradient(to bottom,transparent,rgba(244,235,220,.035),transparent);
+    animation:roll 9s linear infinite}
+  @keyframes roll{from{top:-25vh}to{top:105vh}}
+
+  /* --- chrome: corners --- */
+  .bar{position:fixed;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;
+    padding:22px clamp(18px,3.5vw,44px);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .top{top:0;padding-top:max(22px,env(safe-area-inset-top))}
+  .bottom{bottom:0;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .onair{display:flex;align-items:center;gap:10px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 2.4s steps(1) infinite}
+  @keyframes blink{0%,70%{opacity:1}71%,100%{opacity:.15}}
+  .menu-btn{letter-spacing:.18em;padding:6px 0;color:var(--cream)}
+  .menu-btn:hover{color:var(--gold)}
+  .ch{display:flex;align-items:center;gap:14px}
+  .ch-num{color:var(--cream);min-width:5.5ch}
+  .ch button{padding:4px 6px;color:var(--dim);font-size:10px}
+  .ch button:hover{color:var(--cream)}
+  .hint{opacity:0;transition:opacity 1.5s}
+  .hint.show{opacity:1}
+  .clock{color:var(--dim)}
+
+  /* --- channels --- */
+  main{position:fixed;inset:0;z-index:3;display:grid;place-items:center}
+  .channel{position:absolute;inset:0;display:none;place-items:center;padding:90px 24px}
+  .channel.on{display:grid}
+  .channel.on.tuned{animation:tune .5s ease-out}
+  @keyframes tune{0%{opacity:0;transform:scaleY(.02) scaleX(1.2);filter:brightness(3)}
+    40%{opacity:1;transform:scaleY(1.02);filter:brightness(1.6)}100%{transform:none;filter:none}}
+
+  .home{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(22px,4vh,40px)}
+  .logo{flex-shrink:0;width:min(46vh,62vw,440px);height:auto;aspect-ratio:1030/1004;filter:drop-shadow(0 0 22px rgba(244,235,220,.18));
+    animation:breathe 7s ease-in-out infinite}
+  @keyframes breathe{50%{filter:drop-shadow(0 0 34px rgba(244,235,220,.3))}}
+  .slogan{font-family:var(--serif);font-weight:400;font-size:clamp(22px,3.3vw,40px);line-height:1.15;letter-spacing:.01em;max-width:18ch}
+  .slogan em{font-style:italic;color:var(--gold);
+    background:linear-gradient(100deg,var(--gold) 30%,#fff3cf 50%,var(--gold) 70%);background-size:250% 100%;
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:sheen 6s ease-in-out infinite}
+  @keyframes sheen{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}
+
+  .slate{text-align:center;max-width:640px}
+  .slate .kicker{font-size:11px;letter-spacing:.3em;color:var(--dim);margin-bottom:22px;text-transform:uppercase}
+  .slate h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,5vw,58px);line-height:1.05;margin-bottom:18px}
+  .slate p{font-size:12px;letter-spacing:.12em;line-height:1.9;color:var(--dim);text-transform:uppercase}
+  .slate a{color:var(--cream);text-decoration:none;border-bottom:1px solid var(--faint);padding-bottom:2px}
+  .slate a:hover{color:var(--gold);border-color:var(--gold)}
+  .redact{background:var(--cream);color:transparent;user-select:none;padding:0 .1em;letter-spacing:0}
+
+  .bars{width:min(720px,86vw);aspect-ratio:16/9;position:relative;display:grid;grid-template-rows:67% 8% 25%;opacity:.85}
+  .bars div{display:flex}.bars span{flex:1}
+  .bars .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);padding:14px 22px;
+    font-size:12px;letter-spacing:.3em;text-transform:uppercase;white-space:nowrap}
+
+  .guide{width:min(620px,88vw);text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  .guide h3{font-weight:400;font-size:11px;letter-spacing:.3em;color:var(--dim);margin-bottom:18px}
+  .guide .row{display:grid;grid-template-columns:7ch 1fr auto;gap:16px;padding:12px 0;border-top:1px solid var(--faint);align-items:baseline}
+  .guide .row:last-child{border-bottom:1px solid var(--faint)}
+  .guide .t{color:var(--dim)} .guide .s{color:var(--dim);font-size:10px}
+
+  .nosignal{font-size:12px;letter-spacing:.4em;color:var(--dim);animation:drift 11s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translate(-14vw,-10vh)}to{transform:translate(14vw,12vh)}}
+
+  /* --- panels --- */
+  .panel{position:fixed;inset:0;z-index:20;background:rgba(7,7,7,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:none;overflow-y:auto;padding:100px clamp(22px,6vw,80px) 80px}
+  .panel.open{display:block;animation:fade .35s ease-out}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .panel .close{position:fixed;top:max(22px,env(safe-area-inset-top));right:clamp(18px,3.5vw,44px);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cream);z-index:21}
+  .panel .close:hover{color:var(--gold)}
+  .inner{max-width:640px;margin:0 auto}
+
+  #menu{display:none;place-items:center}
+  #menu.open{display:grid}
+  #menu nav{display:flex;flex-direction:column;gap:clamp(14px,3vh,28px);text-align:center}
+  #menu nav a,#menu nav button{font-family:var(--serif);font-size:clamp(34px,6vw,64px);line-height:1;text-decoration:none;transition:color .2s}
+  #menu nav a:hover,#menu nav button:hover{color:var(--gold);font-style:italic}
+  #menu nav small{font-family:var(--mono);font-size:11px;letter-spacing:.2em;vertical-align:super;color:var(--dim);margin-left:6px;font-style:normal}
+
+  .about .kicker,.contact .kicker{font-size:11px;letter-spacing:.3em;color:var(--dim);text-transform:uppercase;margin-bottom:28px}
+  .about p{font-family:var(--serif);font-size:clamp(21px,2.4vw,27px);line-height:1.45;margin-bottom:1.1em}
+  .about p.lede{font-size:clamp(30px,4vw,46px);line-height:1.12}
+  .about .sig{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);margin-top:40px}
+
+  .contact h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,5vw,56px);line-height:1.05;margin-bottom:12px}
+  .contact .sub{font-family:var(--serif);font-size:21px;color:var(--dim);margin-bottom:40px}
+  form{display:grid;gap:22px}
+  label{display:grid;gap:8px;font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim)}
+  input,select,textarea{font:16px/1.5 var(--mono);color:var(--cream);background:transparent;border:0;border-bottom:1px solid var(--faint);
+    padding:10px 0;border-radius:0;outline:none;-webkit-appearance:none;appearance:none}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+    background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+  select option{background:var(--ink)}
+  textarea{min-height:130px;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:var(--cream)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .send{justify-self:start;margin-top:8px;padding:14px 26px;border:1px solid var(--cream);font-size:11px;letter-spacing:.3em;text-transform:uppercase;transition:.2s}
+  .send:hover{background:var(--cream);color:var(--ink)}
+  .hp{position:absolute;left:-9999px}
+  .done{display:none;text-align:center;padding-top:12vh}
+  .done h2{margin-bottom:16px}
+  .done p{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+
+  @media (max-width:640px){
+    .two{grid-template-columns:1fr}
+    .hint,.ch-keys{display:none}
+    .bar{font-size:10px;letter-spacing:.14em}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important}
+    #static{opacity:.04}
+  }
+</style>
+</head>
+<body>
+<canvas id="static" aria-hidden="true"></canvas>
+<div class="roll" aria-hidden="true"></div>
+
+<header class="bar top">
+  <div class="onair"><span class="dot"></span><span>On air</span></div>
+  <button class="menu-btn" data-open="menu" aria-haspopup="dialog">Menu</button>
+</header>
+
+<main id="tv" aria-live="polite">
+  <!-- CH 01 -->
+  <section class="channel on" data-ch="1" aria-label="The Internet Television Company">
+    <div class="home">
+      <img class="logo" src="logo.png" alt="The Internet Television Company" width="1030" height="1004">
+      <h1 class="slogan">A New <em>Golden Age</em> of Television is here</h1>
+    </div>
+  </section>
+
+  <!-- CH 02 -->
+  <section class="channel" data-ch="2" aria-label="Now airing">
+    <div class="slate">
+      <div class="kicker">Ch 02 · Now airing</div>
+      <h2>Frontrunner</h2>
+      <p>The race for 2028, called every week.<br>
+        <a href="https://www.frontrunnershow.com" target="_blank" rel="noopener">Tune in ↗</a></p>
+    </div>
+  </section>
+
+  <!-- CH 03 -->
+  <section class="channel" data-ch="3" aria-label="Program guide">
+    <div class="guide">
+      <h3>Program guide · Coming up</h3>
+      <div class="row"><span class="t">Now</span><span>Frontrunner</span><span class="s">On air</span></div>
+      <div class="row"><span class="t">Next</span><span><span class="redact">████████████</span></span><span class="s">In development</span></div>
+      <div class="row"><span class="t">Later</span><span><span class="redact">█████ ███████</span></span><span class="s">In development</span></div>
+      <div class="row"><span class="t">2027</span><span><span class="redact">██████████████████</span></span><span class="s">Classified</span></div>
+    </div>
+  </section>
+
+  <!-- CH 04 -->
+  <section class="channel" data-ch="4" aria-label="Please stand by">
+    <div class="bars" aria-hidden="true">
+      <div><span style="background:#c0c0c0"></span><span style="background:#c0c000"></span><span style="background:#00c0c0"></span><span style="background:#00c000"></span><span style="background:#c000c0"></span><span style="background:#c00000"></span><span style="background:#0000c0"></span></div>
+      <div><span style="background:#0000c0"></span><span style="background:#131313"></span><span style="background:#c000c0"></span><span style="background:#131313"></span><span style="background:#00c0c0"></span><span style="background:#131313"></span><span style="background:#c0c0c0"></span></div>
+      <div><span style="background:#00214c;flex:1.25"></span><span style="background:#fff;flex:1.25"></span><span style="background:#32006a;flex:1.25"></span><span style="background:#131313;flex:2.25"></span><span style="background:#090909"></span></div>
+      <div class="card">Please stand by</div>
+    </div>
+  </section>
+
+  <!-- CH 05 -->
+  <section class="channel" data-ch="5" aria-label="No signal">
+    <div class="nosignal">No signal</div>
+  </section>
+</main>
+
+<footer class="bar bottom">
+  <div class="ch">
+    <span class="ch-num" id="chnum">CH 01</span>
+    <span class="ch-keys"><button id="chdown" aria-label="Channel down">▼</button><button id="chup" aria-label="Channel up">▲</button></span>
+    <span class="hint" id="hint">Use ↑ ↓ to change channel</span>
+  </div>
+  <div class="clock" id="clock"></div>
+</footer>
+
+<!-- MENU -->
+<div class="panel" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <button class="close" data-close>Close ✕</button>
+  <nav>
+    <button data-open="about">About</button>
+    <a href="https://www.frontrunnershow.com" target="_blank" rel="noopener">Frontrunner<small>↗</small></a>
+    <button data-open="contact">Contact</button>
+  </nav>
+</div>
+
+<!-- ABOUT -->
+<div class="panel about" id="about" role="dialog" aria-modal="true" aria-label="About">
+  <button class="close" data-close>Close ✕</button>
+  <div class="inner">
+    <div class="kicker">About · A transmission</div>
+    <p class="lede">Television didn't die. It moved, and almost nobody followed it.</p>
+    <p>Every night, a generation tunes in for hours, to a feed instead of a channel. It is the largest audience in history, and almost nothing made for it is made with the care that once went into a broadcast.</p>
+    <p>We think that's the opening of the century. The networks of the last golden age were built on airwaves. The next ones will be built here, on the phone in your hand.</p>
+    <p>So we're building one. Shows with hosts you'd follow anywhere, formats you'd know in a second, and the pull of appointment television, made at the speed of the internet and native to every screen it lives on.</p>
+    <p>Our first show is on the air. The rest is in development.</p>
+    <div class="sig">Stay tuned.</div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="panel contact" id="contact" role="dialog" aria-modal="true" aria-label="Contact">
+  <button class="close" data-close>Close ✕</button>
+  <div class="inner">
+    <div id="formwrap">
+      <div class="kicker">Contact</div>
+      <h2>Come through.</h2>
+      <p class="sub">Partners, talent, press, the curious. Every message reaches both founders.</p>
+      <form id="form" novalidate>
+        <div class="two">
+          <label>Name<input name="name" autocomplete="name" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label>What's this about
+          <select name="topic">
+            <option>Partnership</option><option>Advertising &amp; sponsorship</option><option>Talent</option><option>Press</option><option>Just saying hi</option>
+          </select>
+        </label>
+        <label>Message<textarea name="message" required></textarea></label>
+        <input class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="send" type="submit">Send</button>
+      </form>
+    </div>
+    <div class="done" id="done">
+      <h2>Message received.</h2>
+      <p>We'll be in touch. Stay tuned.</p>
+    </div>
+  </div>
+</div>
+
+<div class="scan" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<script>
+/* ---------- settings ---------- */
+// Set this to a form service endpoint (e.g. Formspree) to send from the page.
+// Left empty, the form opens the visitor's mail app addressed to both founders.
+const FORM_ENDPOINT = "";
+const TO = ["emmet", "roman"].map(n => n + "@internettelevision.company");
+
+/* ---------- static ---------- */
+const cv = document.getElementById("static"), cx = cv.getContext("2d");
+const W = 240, H = 135; cv.width = W; cv.height = H;
+const img = cx.createImageData(W, H), buf = new Uint32Array(img.data.buffer);
+let last = 0;
+function noise(t){
+  if (t - last > 42){ // ~24 fps
+    for (let i = 0; i < buf.length; i++){ const v = Math.random()*255|0; buf[i] = 0xff000000 | (v<<16) | (v<<8) | v; }
+    cx.putImageData(img, 0, 0); last = t;
+  }
+  requestAnimationFrame(noise);
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(noise); else noise(100);
+
+/* ---------- channels ---------- */
+const chans = [...document.querySelectorAll(".channel")];
+let cur = 0;
+const chnum = document.getElementById("chnum");
+function tune(dir){
+  document.body.classList.add("flip");
+  setTimeout(() => {
+    chans[cur].classList.remove("on");
+    cur = (cur + dir + chans.length) % chans.length;
+    chans[cur].classList.add("on","tuned");
+    chnum.textContent = "CH " + String(cur + 1).padStart(2, "0");
+    document.body.classList.remove("flip");
+  }, 220);
+}
+document.getElementById("chup").onclick = () => tune(1);
+document.getElementById("chdown").onclick = () => tune(-1);
+const anyOpen = () => document.querySelector(".panel.open");
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && anyOpen()) return closeAll();
+  if (anyOpen()) return;
+  if (e.key === "ArrowUp" || e.key === "ArrowRight") { e.preventDefault(); tune(1); }
+  if (e.key === "ArrowDown" || e.key === "ArrowLeft") { e.preventDefault(); tune(-1); }
+});
+// swipe on phones
+let sy = null, sx = null;
+addEventListener("touchstart", e => { if (!anyOpen()) { sy = e.touches[0].clientY; sx = e.touches[0].clientX; } }, {passive:true});
+addEventListener("touchend", e => {
+  if (sy === null) return;
+  const dy = e.changedTouches[0].clientY - sy, dx = e.changedTouches[0].clientX - sx;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) > 50) tune((Math.abs(dy) > Math.abs(dx) ? dy : dx) < 0 ? 1 : -1);
+  sy = null;
+}, {passive:true});
+setTimeout(() => document.getElementById("hint").classList.add("show"), 6000);
+
+/* ---------- clock ---------- */
+const clock = document.getElementById("clock");
+function tick(){
+  clock.textContent = new Date().toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit", second:"2-digit", timeZone:"America/New_York"}) + " ET";
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------- panels ---------- */
+function closeAll(){ document.querySelectorAll(".panel.open").forEach(p => p.classList.remove("open")); }
+document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { closeAll(); document.getElementById(b.dataset.open).classList.add("open"); });
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeAll);
+
+/* ---------- contact ---------- */
+const form = document.getElementById("form");
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!form.reportValidity()) return;
+  const d = Object.fromEntries(new FormData(form));
+  if (d._gotcha) return;
+  if (FORM_ENDPOINT){
+    try{
+      const r = await fetch(FORM_ENDPOINT, {method:"POST", headers:{Accept:"application/json"}, body:new FormData(form)});
+      if (!r.ok) throw 0;
+    }catch(_){ alertish(); return; }
+  } else {
+    const subject = `[ITC] ${d.topic}: ${d.name}`;
+    const body = `${d.message}\n\n${d.name}\n${d.email}`;
+    location.href = `mailto:${TO.join(",")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+  document.getElementById("formwrap").style.display = "none";
+  document.getElementById("done").style.display = "block";
+  form.reset();
+});
+function alertish(){ const b = form.querySelector(".send"); b.textContent = "Signal lost. Try again"; setTimeout(() => b.textContent = "Send", 3000); }
+</script>
+</body>
+</html>
