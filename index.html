@@ -315,9 +315,9 @@
 </div>
 
 <script>
-/* Contact form: sent by FormSubmit (formsubmit.co) to Emmet's private form code, with Roman copied. */
-const FORM_CC = "roman@" + "internettelevision.company";
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/255b52297266c59f1e97979d4c76aaea";
+/* Contact form: posted to a Google Apps Script web app on the work account, which adds a row to the
+   "ITC contact form" Sheet and emails Emmet and Roman. Script source: chief-of-staff/projects/itc-contact-form/Code.gs */
+const FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbybxDijrzrVMJIzOQiMuhnaZb26xQAnfL78B60HFRTWr0ZgwrnPwvItfCKJ9nwHzy0bzg/exec";
 
 const body = document.body, screen = document.getElementById("screen");
 const power = document.getElementById("power");
@@ -433,15 +433,10 @@ form.addEventListener("submit", async e => {
     const ac = new AbortController(); setTimeout(() => ac.abort(), 25000);
     const r = await fetch(FORM_ENDPOINT, {
       method: "POST", signal: ac.signal,
-      headers: {"Content-Type": "application/json", Accept: "application/json"},
-      body: JSON.stringify({
-        name: d.name, email: d.email, regarding: d.topic, message: d.message,
-        _subject: `ITC website: ${d.topic} from ${d.name}`, _replyto: d.email,
-        _cc: FORM_CC, _template: "basic", _captcha: "false"
-      })
+      body: new URLSearchParams({name: d.name, email: d.email, topic: d.topic, message: d.message, page: location.href})
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || String(j.success) !== "true") throw 0;
+    if (!r.ok || j.ok !== true) throw 0;
     document.getElementById("formwrap").style.display = "none";
     document.getElementById("done").style.display = "block";
     form.reset();
