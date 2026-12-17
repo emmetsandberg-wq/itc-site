@@ -119,8 +119,10 @@
   .show .clip{position:absolute;inset:0;z-index:0;pointer-events:none}
   body.on .screen{cursor:pointer}
   .show video{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(.9)}
-  /* phones: show only the left third of the clip (the host), not the board in the middle */
-  @media (max-aspect-ratio:3/4){ .show .clip{overflow:hidden} .show video{width:300%;object-position:left center} }
+  /* phones: show one third of the clip, not the board in the middle:
+     the right third for the first 3 s of each loop, then the left third (the host) */
+  @media (max-aspect-ratio:3/4){ .show .clip{overflow:hidden} .show video{width:300%;object-position:left center}
+    .show video.rt{object-position:right center;transform:translateX(-66.6667%)} }
   .show .over{position:relative;z-index:1;text-align:center;pointer-events:none;padding:0 8cqw}
   .show .over a{pointer-events:auto}
   .show .over img{display:block;width:min(64cqw,620px);height:auto;margin:0 auto 4cqh;filter:drop-shadow(0 0 3cqh rgba(0,0,0,.6))}
@@ -385,6 +387,11 @@ function syncVideo(){
   });
   syncBars();
 }
+/* phones: right third of the clip for its first 3 seconds of each loop, then the left */
+document.querySelectorAll(".show video").forEach(v => {
+  const side = () => v.classList.toggle("rt", v.currentTime < 3);
+  v.addEventListener("timeupdate", side); v.addEventListener("seeked", side); side();
+});
 /* CH 04: replay the crackle each time you tune in, then show the mail icon */
 const bars = document.querySelector(".channel.bars"), mailBtn = bars.querySelector(".mail button");
 let barsT;
